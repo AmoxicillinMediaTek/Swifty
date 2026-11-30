@@ -1,2 +1,13 @@
-# Swifty
-Created with kodari.ai
+# Swiftly
+
+Swiftly is a client-side Fabric mod for Minecraft 1.21.11 and Java 21. Install Fabric Loader 0.19.2 or newer and place the compiled Swiftly JAR in the client's mods folder. No server installation is required.
+
+On first launch, Swiftly creates `config/swiftly/swiftly.properties`. Edit it while the game is closed and restart to apply changes. Invalid values fall back to documented defaults. Lower particle tick rates slow particle motion and extend particle lifetimes; frozen animations, flat lighting, disabled clouds and shadows visibly change the game.
+
+## Limitations
+
+The scheduler prioritizes nearby and camera-facing sections; important rebuilds bypass the distant budget. Translucent sorting is restricted by distance, per-frame budget and camera-movement hysteresis. Block-entity culling applies a hard per-frame cap and can hide excess block entities. Fast leaves use vanilla's solid leaf rendering and remove internal faces. These aggressive defaults visibly change rendering.
+
+There is no distinct water-hole pass in the vanilla 1.21.11 renderer. Simple sky, texture filtering changes and adaptive overlay refresh are not implemented. Compatibility with renderer replacement mods has not been established.
+
+In Kodari, use Compile in the top bar (on mobile, ⋮ → Compile Project), then Compile in the window. Download the successful build using Download. If compilation fails, use Auto-fix or Fix.
