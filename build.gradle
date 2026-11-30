@@ -26,7 +26,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.caffeinemc:sodium-fabric-api:0.8.0+mc1.21.11"
+    modClientImplementation "net.caffeinemc:sodium-fabric-api:0.8.8+mc1.21.11"
 }
 
 processResources {
