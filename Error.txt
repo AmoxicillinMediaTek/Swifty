@@ -1,0 +1,222 @@
+Compilation failed with 40 error(s):
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 5: package net.caffeinemc.mods.sodium.api.config does not exist
+import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
+                                            ^
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 6: package net.caffeinemc.mods.sodium.api.config does not exist
+import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
+                                            ^
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 7: package net.caffeinemc.mods.sodium.api.config.option does not exist
+import net.caffeinemc.mods.sodium.api.config.option.OptionFlag;
+                                                   ^
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 8: package net.caffeinemc.mods.sodium.api.config.structure does not exist
+import net.caffeinemc.mods.sodium.api.config.structure.BooleanOptionBuilder;
+                                                      ^
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 9: package net.caffeinemc.mods.sodium.api.config.structure does not exist
+import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
+                                                      ^
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 10: package net.caffeinemc.mods.sodium.api.config.structure does not exist
+import net.caffeinemc.mods.sodium.api.config.structure.IntegerOptionBuilder;
+                                                      ^
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 11: package net.caffeinemc.mods.sodium.api.config.structure does not exist
+import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder;
+                                                      ^
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 15: cannot find symbol
+public final class SwiftlySodiumConfig implements ConfigEntryPoint {
+                                                  ^
+  symbol: class ConfigEntryPoint
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 16: cannot find symbol
+    private final StorageEventHandler storage = SwiftlyConfig::save;
+                  ^
+  symbol: class StorageEventHandler
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 19: cannot find symbol
+    public void registerConfigLate(ConfigBuilder builder) {
+                                   ^
+  symbol: class ConfigBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 54: cannot find symbol
+    private BooleanOptionBuilder toggle(ConfigBuilder builder, String key, boolean defaultValue,
+                                        ^
+  symbol: class ConfigBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 62: cannot find symbol
+    private IntegerOptionBuilder integer(ConfigBuilder builder, String key, int defaultValue, int min, int max,
+                                         ^
+  symbol: class ConfigBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 18: method does not override or implement a method from a supertype
+    @Override
+    ^
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 20: cannot find symbol
+        OptionGroupBuilder chunks = builder.createOptionGroup().setName(Text.translatable("swiftly.group.chunks"));
+        ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 25: cannot find symbol
+        OptionGroupBuilder sorting = builder.createOptionGroup().setName(Text.translatable("swiftly.group.sorting"));
+        ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 30: cannot find symbol
+        OptionGroupBuilder blockEntities = builder.createOptionGroup().setName(Text.translatable("swiftly.group.block_entities"));
+        ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 36: cannot find symbol
+        OptionGroupBuilder particles = builder.createOptionGroup().setName(Text.translatable("swiftly.group.particles"));
+        ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 40: cannot find symbol
+        OptionGroupBuilder rendering = builder.createOptionGroup().setName(Text.translatable("swiftly.group.rendering"));
+        ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 41: cannot find symbol
+        rendering.addOption(toggle(builder, "fast_leaves", true, v -> SwiftlyConfig.fastLeaves = v, () -> SwiftlyConfig.fastLeaves).setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD));
+                                                                                                                                             ^
+  symbol: variable OptionFlag
+  location: class SwiftlySodiumConfig
+
+ERROR in src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 46: cannot find symbol
+        rendering.addOption(toggle(builder, "disable_ambient_occlusion", true, v -> SwiftlyConfig.disableAmbientOcclusion = v, () -> SwiftlyConfig.disableAmbientOcclusion).setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD));
+                                                                                                                                                                                     ^
+  symbol: variable OptionFlag
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 16: cannot find symbol
+      private final StorageEventHandler storage = SwiftlyConfig::save;
+                    ^
+  symbol: class StorageEventHandler
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 19: cannot find symbol
+      public void registerConfigLate(ConfigBuilder builder) {
+                                     ^
+  symbol: class ConfigBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 54: cannot find symbol
+      private BooleanOptionBuilder toggle(ConfigBuilder builder, String key, boolean defaultValue,
+                                          ^
+  symbol: class ConfigBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 62: cannot find symbol
+      private IntegerOptionBuilder integer(ConfigBuilder builder, String key, int defaultValue, int min, int max,
+                                           ^
+  symbol: class ConfigBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 20: cannot find symbol
+          OptionGroupBuilder chunks = builder.createOptionGroup().setName(Text.translatable("swiftly.group.chunks"));
+          ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 25: cannot find symbol
+          OptionGroupBuilder sorting = builder.createOptionGroup().setName(Text.translatable("swiftly.group.sorting"));
+          ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 30: cannot find symbol
+          OptionGroupBuilder blockEntities = builder.createOptionGroup().setName(Text.translatable("swiftly.group.block_entities"));
+          ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 36: cannot find symbol
+          OptionGroupBuilder particles = builder.createOptionGroup().setName(Text.translatable("swiftly.group.particles"));
+          ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 40: cannot find symbol
+          OptionGroupBuilder rendering = builder.createOptionGroup().setName(Text.translatable("swiftly.group.rendering"));
+          ^
+  symbol: class OptionGroupBuilder
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 41: cannot find symbol
+          rendering.addOption(toggle(builder, "fast_leaves", true, v -> SwiftlyConfig.fastLeaves = v, () -> SwiftlyConfig.fastLeaves).setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD));
+                                                                                                                                               ^
+  symbol: variable OptionFlag
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 46: cannot find symbol
+          rendering.addOption(toggle(builder, "disable_ambient_occlusion", true, v -> SwiftlyConfig.disableAmbientOcclusion = v, () -> SwiftlyConfig.disableAmbientOcclusion).setFlags(OptionFlag.REQUIRES_RENDERER_RELOAD));
+                                                                                                                                                                                       ^
+  symbol: variable OptionFlag
+  location: class SwiftlySodiumConfig
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 18: method does not override or implement a method from a supertype
+      @Override
+      ^
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 15: cannot find symbol
+  public final class SwiftlySodiumConfig implements ConfigEntryPoint {
+                                                    ^
+  symbol: class ConfigEntryPoint
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 5: package net.caffeinemc.mods.sodium.api.config does not exist
+  import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
+                                              ^
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 6: package net.caffeinemc.mods.sodium.api.config does not exist
+  import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
+                                              ^
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 7: package net.caffeinemc.mods.sodium.api.config.option does not exist
+  import net.caffeinemc.mods.sodium.api.config.option.OptionFlag;
+                                                     ^
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 8: package net.caffeinemc.mods.sodium.api.config.structure does not exist
+  import net.caffeinemc.mods.sodium.api.config.structure.BooleanOptionBuilder;
+                                                        ^
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 9: package net.caffeinemc.mods.sodium.api.config.structure does not exist
+  import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
+                                                        ^
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 10: package net.caffeinemc.mods.sodium.api.config.structure does not exist
+  import net.caffeinemc.mods.sodium.api.config.structure.IntegerOptionBuilder;
+                                                        ^
+
+ERROR in   src/client/java/dev/swiftly/SwiftlySodiumConfig.java at line 11: package net.caffeinemc.mods.sodium.api.config.structure does not exist
+  import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder;
+                                                        ^
+
+
+=== COMPILATION ERROR ANALYSIS ===
+
+MISSING CLASSES:
+  - ConfigEntryPoint
+  - StorageEventHandler
+  - ConfigBuilder
+  - OptionGroupBuilder
+ACTION: Create these classes or check imports
+
+FILES TO INVESTIGATE:
+  - src/client/java/dev/swiftly/SwiftlySodiumConfig.java
+  -   src/client/java/dev/swiftly/SwiftlySodiumConfig.java
+  
