@@ -7,8 +7,17 @@
   "environment": "client",
   "entrypoints": {
     "client": ["dev.swiftly.SwiftlyClient"],
-    "sodium:config_api_user": ["dev.swiftly.SwiftlySodiumConfig"]
+    "sodium:config_api_user": [
+      {
+        "adapter": "swiftly",
+        "value": "swiftly"
+      }
+    ]
+  },
+  "languageAdapters": {
+    "swiftly": "dev.swiftly.SwiftlyLanguageAdapter"
   },
   "mixins": ["swiftly.mixins.json"],
-  "depends": { "fabricloader": ">=0.19.2", "minecraft": "~1.21.11", "java": ">=21" }
+  "depends": { "fabricloader": ">=0.19.2", "minecraft": "~1.21.11", "java": ">=21" },
+  "suggests": { "sodium": "*" }
 }

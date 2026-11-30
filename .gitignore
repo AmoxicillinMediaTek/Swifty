@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+build/
+run/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Compiled output
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# OS noise
+.DS_Store
+Thumbs.db
