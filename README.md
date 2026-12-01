@@ -40,6 +40,6 @@ Swiftly targets Java 21 and is built with Gradle 9.8.2, Fabric Loom 1.14 and Yar
 gradle build
 ```
 
-The jar is written to `build/libs/`. The GitHub Actions workflow in `.github/workflows/build.yml` runs the same build on every push and pull request and uploads the jar as the `swiftly` artifact.
+The jar is written to `build/libs/`. It carries the mod icon at `assets/swiftly/icon.png` (128×128). The larger `media/icon-400x400.png` is artwork for the Modrinth and CurseForge listings and is deliberately kept out of the jar. The GitHub Actions workflow in `.github/workflows/build.yml` runs the same build on every push and pull request and uploads the jar as the `swiftly` artifact.
 
 In Kodari, use Compile in the top bar (on mobile, ⋮ → Compile Project), then Compile in the window. Download the successful build using Download. If compilation fails, use Auto-fix or Fix.
