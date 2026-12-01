@@ -22,7 +22,7 @@ Without Sodium the property file is still authoritative, but it is only read dur
 
 Vanilla answers every `getNamespaces` and `findResources` call by walking the complete entry list of a pack archive, so a pack with tens of thousands of files is scanned once per namespace and per queried directory during every reload. Quick Resource Packs (on by default) adapts the entry-indexing approach from DrexHD's quick-pack: the archive entries are sorted once per pack, and each lookup becomes a `TreeSet` range query that only visits entries that can match. The index stores names rather than `ZipEntry` instances and is thrown away when the pack closes, so it never serves stale pack contents.
 
-The mixin behind the option is injector-optional (`require = 0`) and every field lookup falls back to vanilla behaviour if a future Minecraft version renames them, so a mismatch costs the speed-up instead of crashing the game.
+The mixin behind the option is injector-optional (`require = 0`) and every hook falls back to vanilla behaviour, so a mismatch with a future Minecraft version costs the speed-up instead of crashing the game. Because the active pack overlay is chosen by the game and not by the index, the mixin only ever hands vanilla a superset of the entries it would have visited, and overlay packs keep working unchanged.
 
 ## Limitations
 

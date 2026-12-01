@@ -21,15 +21,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Implements the "Quick Resource Packs" option.
  *
- * <p>Vanilla answers every {@code getNamespaces} call and every {@code findResources} call by walking
- * the complete entry list of the pack archive. Those calls happen once per namespace and directory
- * pair during a resource reload, so a pack with many files is scanned thousands of times before the
- * game is ready. This mixin answers both calls from a {@link SwiftlyPackIndex} that is built once per
- * pack, which turns every query into a sorted range lookup.
+ * <p>Vanilla answers {@code findResources} by walking every entry of the pack archive, and the game
+ * asks that question once per namespace and directory during a resource reload, so a large pack is
+ * scanned thousands of times before the game is ready. This mixin narrows the enumeration that feeds
+ * that loop down to the entries that can actually match, using a {@link SwiftlyPackIndex} built once
+ * per pack.
  *
- * <p>The lookup itself is left to vanilla: only the entry enumeration that feeds it is narrowed
- * down, so the prefix, overlay and namespace handling stay exactly as Minecraft implements them.
- * Every injector uses {@code require = 0} and every helper falls back to the original call, so a
+ * <p>Only the enumeration is replaced. Vanilla still runs its own prefix, overlay and namespace
+ * handling over the entries it receives, so behaviour stays identical and the index only has to
+ * return a superset of the matching entries. {@code getNamespaces} reuses an index that a previous
+ * lookup already built; it never opens the archive itself.
+ *
+ * <p>Every injector is {@code require = 0} and every helper falls back to the original call, so a
  * mismatch with a future Minecraft version costs the speed-up instead of crashing the game.
  */
 @Mixin(ZipResourcePack.class)
@@ -41,15 +44,16 @@ public abstract class ZipResourcePackMixin {
     private volatile boolean swiftly$indexUnavailable;
 
     @Unique
-    private SwiftlyPackIndex swiftly$index() {
+    private SwiftlyPackIndex swiftly$index(ZipFile archive) {
         SwiftlyPackIndex current = this.swiftly$index;
         if (current != null || this.swiftly$indexUnavailable) {
             return current;
         }
         synchronized (this) {
             if (this.swiftly$index == null && !this.swiftly$indexUnavailable) {
-                this.swiftly$index = SwiftlyPackIndex.build(this);
-                if (this.swiftly$index == null) {
+                try {
+                    this.swiftly$index = SwiftlyPackIndex.build(archive);
+                } catch (RuntimeException e) {
                     this.swiftly$indexUnavailable = true;
                 }
             }
@@ -59,32 +63,29 @@ public abstract class ZipResourcePackMixin {
 
     @WrapOperation(method = {"findResources", "method_14408"}, require = 0,
             at = @At(value = "INVOKE", target = "Ljava/util/zip/ZipFile;entries()Ljava/util/Enumeration;"))
-    private Enumeration<? extends ZipEntry> swiftly$narrowEntries(ZipFile zipFile,
+    private Enumeration<? extends ZipEntry> swiftly$narrowEntries(ZipFile archive,
             Operation<Enumeration<? extends ZipEntry>> original,
             @Local(argsOnly = true) ResourceType type,
             @Local(argsOnly = true, ordinal = 0) String namespace,
             @Local(argsOnly = true, ordinal = 1) String path) {
         if (!SwiftlyConfig.quickResourcePacks) {
-            return original.call(zipFile);
+            return original.call(archive);
         }
         try {
-            SwiftlyPackIndex index = this.swiftly$index();
+            SwiftlyPackIndex index = this.swiftly$index(archive);
             if (index == null) {
-                return original.call(zipFile);
+                return original.call(archive);
             }
-            return index.entries(zipFile, type, namespace, path);
+            return index.entries(archive, type, namespace, path);
         } catch (RuntimeException e) {
-            return original.call(zipFile);
+            return original.call(archive);
         }
     }
 
     @WrapMethod(method = {"getNamespaces", "method_14406"}, require = 0)
     private Set<String> swiftly$knownNamespaces(ResourceType type, Operation<Set<String>> original) {
-        if (!SwiftlyConfig.quickResourcePacks) {
-            return original.call(type);
-        }
-        SwiftlyPackIndex index = this.swiftly$index();
-        if (index == null) {
+        SwiftlyPackIndex index = this.swiftly$index;
+        if (index == null || !SwiftlyConfig.quickResourcePacks) {
             return original.call(type);
         }
         Set<String> known = index.namespaces(type);

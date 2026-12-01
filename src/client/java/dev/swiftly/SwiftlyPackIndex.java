@@ -1,7 +1,5 @@
 package dev.swiftly;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -11,130 +9,106 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import net.minecraft.resource.ResourceType;
-import net.minecraft.resource.ZipResourcePack;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
- * In-memory index over the entries of a single zipped resource pack.
+ * Sorted index of the entries of one zipped resource pack.
  *
- * <p>Vanilla answers every {@code getNamespaces} and {@code findResources} call by walking the
- * complete entry list of the pack archive, so loading a pack with tens of thousands of files costs
- * one full scan per namespace and per directory that is queried. The index sorts the names it finds
- * once, which turns each of those queries into a {@link TreeSet#subSet} range lookup that only
- * visits the entries that can possibly match.
+ * <p>The index stores entry <em>names</em>, never {@link ZipEntry} instances, because a pack can be
+ * closed and reopened between reloads and a stale entry would hand out an archive handle that no
+ * longer works. Building it costs a single walk over the archive, which is the same walk vanilla
+ * repeats for every namespace, directory and pack on every reload.
  *
- * <p>The index deliberately keeps plain entry names instead of {@link ZipEntry} instances so it
- * never holds on to state that becomes stale when a pack is closed and reopened.
+ * <p>Packs can serve files from {@code overlay_<n>/} directories. The overlay that is active is
+ * chosen by the game, so the index cannot know it; instead each name is stored twice: the key drops
+ * a leading {@code overlay_<n>/} segment, and the value keeps the name the archive really has. A
+ * lookup therefore answers with every entry that could match, and vanilla's own prefix check, which
+ * runs on the real names, discards the entries of inactive overlays. That keeps this class free of
+ * any knowledge of pack internals and makes the result a superset of what vanilla would visit.
  */
 public final class SwiftlyPackIndex {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Swiftly");
-    private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
-    private static final Pattern OVERLAY_DIRECTORY = Pattern.compile("overlay_[0-9]+");
+    /** Separates the normalized key from the original name inside the sorted set. */
+    private static final char SEPARATOR = '\u0000';
+    private static final char LAST_CHARACTER = Character.MAX_VALUE;
+    private static final String OVERLAY_PREFIX = "overlay_";
 
-    private final String root;
-    private final TreeSet<String> entries;
-    private final Map<String, Set<String>> namespaces;
+    private final TreeSet<String> names = new TreeSet<>();
+    private final Map<String, Set<String>> namespaces = new HashMap<>();
 
-    private SwiftlyPackIndex(String root, TreeSet<String> entries, Map<String, Set<String>> namespaces) {
-        this.root = root;
-        this.entries = entries;
-        Map<String, Set<String>> immutable = new HashMap<>();
-        namespaces.forEach((type, values) -> immutable.put(type, Collections.unmodifiableSet(values)));
-        this.namespaces = Map.copyOf(immutable);
-    }
+    private SwiftlyPackIndex() {}
 
     /**
-     * Builds the index for one pack instance, or returns {@code null} when the archive cannot be
-     * inspected (for example because a future Minecraft version moved the backing fields).
+     * Reads every entry name of {@code archive} once.
+     *
+     * @throws RuntimeException if the archive cannot be read; the caller falls back to vanilla
      */
-    public static SwiftlyPackIndex build(Object pack) {
-        try {
-            Object overlay = field(ZipResourcePack.class, "overlay").get(pack);
-            String root = overlay instanceof String name && !name.isEmpty() ? name + "/" : "";
-            ZipFile zipFile = openZipFile(pack);
-            if (zipFile == null) {
-                return null;
-            }
-            TreeSet<String> entries = new TreeSet<>();
-            Map<String, Set<String>> namespaces = new HashMap<>();
-            Enumeration<? extends ZipEntry> all = zipFile.entries();
-            while (all.hasMoreElements()) {
-                ZipEntry entry = all.nextElement();
-                if (entry.isDirectory()) {
-                    continue;
-                }
-                String name = entry.getName();
-                String type;
-                String namespace;
-                if (root.isEmpty()) {
-                    String[] parts = name.split("/", 3);
-                    if (parts.length < 2 || OVERLAY_DIRECTORY.matcher(parts[0]).matches()) {
-                        continue;
-                    }
-                    type = parts[0];
-                    namespace = parts[1];
-                } else {
-                    if (!name.startsWith(root)) {
-                        continue;
-                    }
-                    String[] parts = name.split("/", 4);
-                    if (parts.length < 3) {
-                        continue;
-                    }
-                    type = parts[1];
-                    namespace = parts[2];
-                }
-                if (NAMESPACE.matcher(namespace).matches()) {
-                    namespaces.computeIfAbsent(type, key -> new HashSet<>()).add(namespace);
-                }
-                entries.add(name);
-            }
-            return new SwiftlyPackIndex(root, entries, namespaces);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            LOGGER.warn("Swiftly: could not index a zipped resource pack, keeping vanilla lookups: {}", e.toString());
-            return null;
+    public static SwiftlyPackIndex build(ZipFile archive) {
+        SwiftlyPackIndex index = new SwiftlyPackIndex();
+        Enumeration<? extends ZipEntry> entries = archive.entries();
+        while (entries.hasMoreElements()) {
+            index.add(entries.nextElement().getName());
         }
+        return index;
+    }
+
+    private void add(String name) {
+        String normalized = stripOverlay(name);
+        int first = normalized.indexOf('/');
+        int second = first < 0 ? -1 : normalized.indexOf('/', first + 1);
+        if (second < 0) {
+            // Pack metadata such as pack.mcmeta or pack.png is never a resource.
+            return;
+        }
+        this.names.add(normalized + SEPARATOR + name);
+        this.namespaces.computeIfAbsent(normalized.substring(0, first), key -> new HashSet<>())
+                .add(normalized.substring(first + 1, second));
     }
 
     /**
-     * Returns only the entries below {@code type/namespace/path}, which is exactly the subset that
-     * vanilla would have kept after filtering the full entry list.
+     * Returns the archive entries that can match {@code type/namespace/path}, in the same form vanilla
+     * expects: real entry names, directories included. Entries that cannot match are not visited.
      */
-    public Enumeration<? extends ZipEntry> entries(ZipFile zipFile, ResourceType type, String namespace, String path) {
-        String prefix = this.root + type.getDirectory() + "/" + namespace + "/" + path + "/";
-        List<ZipEntry> matched = new ArrayList<>();
-        for (String name : this.entries.subSet(prefix, prefix + Character.MAX_VALUE)) {
-            ZipEntry entry = zipFile.getEntry(name);
+    public Enumeration<? extends ZipEntry> entries(ZipFile archive, ResourceType type, String namespace,
+            String path) {
+        String prefix = type.getDirectory() + "/" + namespace + "/";
+        if (!path.isEmpty()) {
+            prefix = prefix + path + "/";
+        }
+        List<ZipEntry> matches = new ArrayList<>();
+        for (String key : this.names.subSet(prefix, prefix + LAST_CHARACTER)) {
+            ZipEntry entry = archive.getEntry(key.substring(key.indexOf(SEPARATOR) + 1));
             if (entry != null) {
-                matched.add(entry);
+                matches.add(entry);
             }
         }
-        return Collections.enumeration(matched);
+        return Collections.enumeration(matches);
     }
 
+    /** Namespaces this pack provides for {@code type}, across the pack root and every overlay. */
     public Set<String> namespaces(ResourceType type) {
-        return this.namespaces.getOrDefault(type.getDirectory(), Set.of());
+        Set<String> known = this.namespaces.get(type.getDirectory());
+        return known == null ? Set.of() : Collections.unmodifiableSet(known);
     }
 
-    private static ZipFile openZipFile(Object pack) throws ReflectiveOperationException {
-        Object wrapper = field(ZipResourcePack.class, "zipFile").get(pack);
-        if (wrapper == null) {
-            return null;
+    /**
+     * Drops a leading {@code overlay_<n>/} segment. Overlay directories only ever exist at the pack
+     * root, so a resource path that happens to contain {@code overlay_2} further down keeps it.
+     */
+    private static String stripOverlay(String name) {
+        if (!name.startsWith(OVERLAY_PREFIX)) {
+            return name;
         }
-        Method open = wrapper.getClass().getDeclaredMethod("open");
-        open.setAccessible(true);
-        Object zipFile = open.invoke(wrapper);
-        return zipFile instanceof ZipFile file ? file : null;
-    }
-
-    private static Field field(Class<?> owner, String name) throws NoSuchFieldException {
-        Field field = owner.getDeclaredField(name);
-        field.setAccessible(true);
-        return field;
+        int slash = name.indexOf('/');
+        if (slash < 0 || slash == OVERLAY_PREFIX.length()) {
+            return name;
+        }
+        for (int index = OVERLAY_PREFIX.length(); index < slash; index++) {
+            if (!Character.isDigit(name.charAt(index))) {
+                return name;
+            }
+        }
+        return slash + 1 < name.length() ? name.substring(slash + 1) : "";
     }
 }
