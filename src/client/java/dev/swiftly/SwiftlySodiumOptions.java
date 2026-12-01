@@ -26,6 +26,16 @@ final class SwiftlySodiumOptions {
     private static final String VALUE_FORMATTER = "net.caffeinemc.mods.sodium.api.config.option.ControlValueFormatter";
 
     private static final String RENDERER_RELOAD = "REQUIRES_RENDERER_RELOAD";
+    /**
+     * Sodium reloads the resource packs (and rebuilds the renderer) as soon as an option carrying
+     * this flag changes, which is how Swiftly's asset-affecting options apply without a restart.
+     */
+    private static final String ASSET_RELOAD = "REQUIRES_ASSET_RELOAD";
+    /**
+     * Sodium tells the player to restart the game for options carrying this flag. Reserved for
+     * settings that cannot be applied by a renderer or resource reload.
+     */
+    private static final String GAME_RESTART = "REQUIRES_GAME_RESTART";
 
     private SwiftlySodiumOptions() {}
 
@@ -63,6 +73,11 @@ final class SwiftlySodiumOptions {
         integer(particles, builder, "particle_distance", 16, 1, 256,
                 value -> SwiftlyConfig.particleDistance = value, () -> SwiftlyConfig.particleDistance);
 
+        Object resources = group(builder, "swiftly.group.resources");
+        toggle(resources, builder, "quick_resource_packs", true,
+                value -> SwiftlyConfig.quickResourcePacks = value, () -> SwiftlyConfig.quickResourcePacks,
+                ASSET_RELOAD);
+
         Object rendering = group(builder, "swiftly.group.rendering");
         toggle(rendering, builder, "fast_leaves", true,
                 value -> SwiftlyConfig.fastLeaves = value, () -> SwiftlyConfig.fastLeaves, RENDERER_RELOAD);
@@ -73,7 +88,8 @@ final class SwiftlySodiumOptions {
         toggle(rendering, builder, "skip_entity_shadows", true,
                 value -> SwiftlyConfig.skipShadows = value, () -> SwiftlyConfig.skipShadows);
         toggle(rendering, builder, "skip_seasonal_chests", true,
-                value -> SwiftlyConfig.skipSeasonalChests = value, () -> SwiftlyConfig.skipSeasonalChests);
+                value -> SwiftlyConfig.skipSeasonalChests = value, () -> SwiftlyConfig.skipSeasonalChests,
+                ASSET_RELOAD);
         toggle(rendering, builder, "disable_ambient_occlusion", true,
                 value -> SwiftlyConfig.disableAmbientOcclusion = value, () -> SwiftlyConfig.disableAmbientOcclusion,
                 RENDERER_RELOAD);
@@ -84,6 +100,7 @@ final class SwiftlySodiumOptions {
         page = call(page, "addOptionGroup", sorting);
         page = call(page, "addOptionGroup", blockEntities);
         page = call(page, "addOptionGroup", particles);
+        page = call(page, "addOptionGroup", resources);
         page = call(page, "addOptionGroup", rendering);
         call(call(builder, "registerOwnModOptions"), "addPage", page);
     }

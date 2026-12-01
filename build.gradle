@@ -25,6 +25,10 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // MixinExtras is bundled with the loader at runtime, so it is only needed to compile against.
+    compileOnly "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
+    clientCompileOnly "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
 }
 
 processResources {

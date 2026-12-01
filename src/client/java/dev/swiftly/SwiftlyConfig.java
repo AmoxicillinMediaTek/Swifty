@@ -29,6 +29,7 @@ public final class SwiftlyConfig {
     public static boolean skipShadows = true;
     public static boolean skipSeasonalChests = true;
     public static boolean disableAmbientOcclusion = true;
+    public static boolean quickResourcePacks = true;
 
     private SwiftlyConfig() {}
 
@@ -53,6 +54,7 @@ public final class SwiftlyConfig {
         values.put("skip_entity_shadows", Boolean.toString(skipShadows));
         values.put("skip_seasonal_chests", Boolean.toString(skipSeasonalChests));
         values.put("disable_ambient_occlusion", Boolean.toString(disableAmbientOcclusion));
+        values.put("quick_resource_packs", Boolean.toString(quickResourcePacks));
         try {
             Files.createDirectories(file.getParent());
             StringBuilder output = new StringBuilder();
@@ -119,6 +121,8 @@ public final class SwiftlyConfig {
                     skip_seasonal_chests=true
                     # Disable smooth block ambient occlusion.
                     disable_ambient_occlusion=true
+                    # Index zipped resource packs once per reload so pack lookups skip scanning every entry.
+                    quick_resource_packs=true
                     """, StandardCharsets.UTF_8);
             }
             Properties properties = new Properties();
@@ -143,6 +147,7 @@ public final class SwiftlyConfig {
             skipShadows = bool(properties, "skip_entity_shadows", true);
             skipSeasonalChests = bool(properties, "skip_seasonal_chests", true);
             disableAmbientOcclusion = bool(properties, "disable_ambient_occlusion", true);
+            quickResourcePacks = bool(properties, "quick_resource_packs", true);
         } catch (IOException | IllegalArgumentException e) {
             System.err.println("Swiftly: could not load configuration; using defaults: " + e.getMessage());
         }

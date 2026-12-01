@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.swiftly.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["ParticleManagerMixin", "SpriteAnimatorMixin", "WorldRendererMixin", "MinecraftClientMixin", "EntityRendererMixin", "ChestTexturesMixin"],
+  "client": ["ParticleManagerMixin", "SpriteAnimatorMixin", "WorldRendererMixin", "MinecraftClientMixin", "EntityRendererMixin", "ChestTexturesMixin", "ZipResourcePackMixin"],
   "injectors": { "defaultRequire": 1 }
 }

@@ -4,6 +4,7 @@
   "swiftly.group.sorting": "Translucent sorting",
   "swiftly.group.block_entities": "Block entities",
   "swiftly.group.particles": "Particles",
+  "swiftly.group.resources": "Resource loading",
   "swiftly.group.rendering": "Rendering",
   "swiftly.option.chunk_immediate_radius": "Immediate rebuild radius",
   "swiftly.option.chunk_immediate_radius.tooltip": "Distance in blocks within which chunk rebuilds bypass the distant budget.",
@@ -40,5 +41,7 @@
   "swiftly.option.skip_seasonal_chests": "Skip seasonal chest textures",
   "swiftly.option.skip_seasonal_chests.tooltip": "Use regular chest textures instead of seasonal textures.",
   "swiftly.option.disable_ambient_occlusion": "Disable smooth ambient occlusion",
-  "swiftly.option.disable_ambient_occlusion.tooltip": "Disable smooth block ambient occlusion. Rebuilds the renderer when changed."
+  "swiftly.option.disable_ambient_occlusion.tooltip": "Disable smooth block ambient occlusion. Rebuilds the renderer when changed.",
+  "swiftly.option.quick_resource_packs": "Quick Resource Packs",
+  "swiftly.option.quick_resource_packs.tooltip": "Index zipped resource packs once per reload so namespace and file lookups stop walking every archive entry. Resource packs reload when this changes."
 }

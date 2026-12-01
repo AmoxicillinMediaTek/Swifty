@@ -6,6 +6,24 @@ On first launch, Swiftly creates `config/swiftly/swiftly.properties`. Edit it wh
 
 Sodium's configuration API is not a compile-time dependency of Swiftly. The options page is created through a Fabric language adapter (`dev.swiftly.SwiftlyLanguageAdapter`) and a dynamic proxy (`dev.swiftly.SwiftlySodiumOptions`), so Swiftly compiles and runs with or without Sodium on the classpath. Lower particle tick rates slow particle motion and extend particle lifetimes; frozen animations, flat lighting, disabled clouds and shadows visibly change the game.
 
+## Applying changes without restarting
+
+Swiftly tags its options with Sodium's reload flags, so Sodium reacts to a change as soon as you make it instead of asking for a restart:
+
+| Flag | What Sodium does when the option changes |
+| --- | --- |
+| `REQUIRES_RENDERER_RELOAD` | Rebuilds the chunk renderer. Used by fast leaves and ambient occlusion. |
+| `REQUIRES_ASSET_RELOAD` | Reloads the resource packs and then rebuilds the renderer. Used by Quick Resource Packs and seasonal chest textures. |
+| `REQUIRES_GAME_RESTART` | Shows the restart prompt for settings that a reload and a renderer rebuild cannot apply. |
+
+Without Sodium the property file is still authoritative, but it is only read during startup, so editing it needs a restart.
+
+## Quick Resource Packs
+
+Vanilla answers every `getNamespaces` and `findResources` call by walking the complete entry list of a pack archive, so a pack with tens of thousands of files is scanned once per namespace and per queried directory during every reload. Quick Resource Packs (on by default) adapts the entry-indexing approach from DrexHD's quick-pack: the archive entries are sorted once per pack, and each lookup becomes a `TreeSet` range query that only visits entries that can match. The index stores names rather than `ZipEntry` instances and is thrown away when the pack closes, so it never serves stale pack contents.
+
+The mixin behind the option is injector-optional (`require = 0`) and every field lookup falls back to vanilla behaviour if a future Minecraft version renames them, so a mismatch costs the speed-up instead of crashing the game.
+
 ## Limitations
 
 The scheduler prioritizes nearby and camera-facing sections; important rebuilds bypass the distant budget. Translucent sorting is restricted by distance, per-frame budget and camera-movement hysteresis. Block-entity culling applies a hard per-frame cap and can hide excess block entities. Fast leaves use vanilla's solid leaf rendering and remove internal faces. These aggressive defaults visibly change rendering.
