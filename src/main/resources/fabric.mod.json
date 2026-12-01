@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "Swiftly",
   "description": "Client-side rendering optimizations.",
+  "icon": "assets/swiftly/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["dev.swiftly.SwiftlyClient"],

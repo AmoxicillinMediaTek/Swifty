@@ -1,5 +1,7 @@
 # Swiftly
 
+![Swiftly icon](src/main/resources/assets/swiftly/icon.png)
+
 Swiftly is a client-side Fabric mod for Minecraft 1.21.11 and Java 21. Install Fabric Loader 0.19.2 or newer and place the compiled Swiftly JAR in the client's mods folder. No server installation is required.
 
 On first launch, Swiftly creates `config/swiftly/swiftly.properties`. Edit it while the game is closed and restart to apply changes. Invalid values fall back to documented defaults. When Sodium is installed, the same options are also available as a **Swiftly** page inside Sodium's video settings screen; the property file stays authoritative and is rewritten when an option changes.
